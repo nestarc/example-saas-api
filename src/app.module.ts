@@ -4,6 +4,7 @@ import { SafeResponseModule } from '@nestarc/safe-response';
 import { AuditLogModule } from '@nestarc/audit-log';
 import { FeatureFlagModule } from '@nestarc/feature-flag';
 import { PaginationModule } from '@nestarc/pagination';
+import { IdempotencyModule, MemoryStorage } from '@nestarc/idempotency';
 import { PrismaService } from './prisma.service';
 import { UsersModule } from './users/users.module';
 
@@ -37,6 +38,12 @@ import { UsersModule } from './users/users.module';
 
     // 5. Pagination — registered as module
     PaginationModule,
+
+    // 6. Idempotency — prevents duplicate POST/PATCH/DELETE processing
+    IdempotencyModule.forRoot({
+      storage: new MemoryStorage(),
+      ttl: 86400,
+    }),
 
     // App modules
     UsersModule,

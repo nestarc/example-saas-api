@@ -1,6 +1,6 @@
 # example-saas-api
 
-Minimal NestJS API demonstrating all 6 [@nestarc](https://nestarc.dev) packages working together.
+Minimal NestJS API demonstrating all 7 [@nestarc](https://nestarc.dev) packages working together.
 
 ## What's Inside
 
@@ -12,6 +12,7 @@ Minimal NestJS API demonstrating all 6 [@nestarc](https://nestarc.dev) packages 
 | `@nestarc/feature-flag` | Gates `GET /api/users/analytics` behind `PREMIUM_ANALYTICS` flag |
 | `@nestarc/soft-delete` | `DELETE /api/users/:id` sets `deletedAt` instead of hard delete |
 | `@nestarc/pagination` | `GET /api/users` supports offset/cursor pagination + filters |
+| `@nestarc/idempotency` | `POST/PATCH/DELETE` protected by `Idempotency-Key` header |
 
 ## Quick Start
 
@@ -34,28 +35,31 @@ Server runs on `http://localhost:3000/api`.
 ## API Endpoints
 
 ```bash
-# Create a user (tenant-scoped, audit-logged)
+# Create a user (tenant-scoped, audit-logged, idempotent)
 curl -X POST http://localhost:3000/api/users \
   -H "Content-Type: application/json" \
   -H "X-Tenant-Id: tenant-1" \
   -H "X-User-Id: admin-1" \
+  -H "Idempotency-Key: $(uuidgen)" \
   -d '{"name": "Alice", "email": "alice@example.com"}'
 
 # List users (paginated, filtered, soft-delete aware)
 curl "http://localhost:3000/api/users?page=1&limit=10&sortBy=name:ASC" \
   -H "X-Tenant-Id: tenant-1"
 
-# Update a user (audit-log tracks before/after diff)
+# Update a user (audit-log tracks before/after diff, idempotent)
 curl -X PATCH http://localhost:3000/api/users/<id> \
   -H "Content-Type: application/json" \
   -H "X-Tenant-Id: tenant-1" \
   -H "X-User-Id: admin-1" \
+  -H "Idempotency-Key: $(uuidgen)" \
   -d '{"role": "admin"}'
 
-# Soft-delete a user (sets deletedAt, doesn't hard delete)
+# Soft-delete a user (sets deletedAt, doesn't hard delete, idempotent)
 curl -X DELETE http://localhost:3000/api/users/<id> \
   -H "X-Tenant-Id: tenant-1" \
-  -H "X-User-Id: admin-1"
+  -H "X-User-Id: admin-1" \
+  -H "Idempotency-Key: $(uuidgen)"
 
 # Feature-flagged endpoint (returns 403 unless PREMIUM_ANALYTICS flag is enabled)
 curl http://localhost:3000/api/users/analytics \

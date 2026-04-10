@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@nestarc/audit-log": "^0.1.0",
+    "@nestarc/idempotency": "^0.1.3",
     "@nestarc/feature-flag": "^0.1.0",
     "@nestarc/pagination": "^0.1.0",
     "@nestarc/safe-response": "^0.14.0",
